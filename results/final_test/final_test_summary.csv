@@ -1,0 +1,2 @@
+exp_id,level,n,test_accuracy_mean,test_accuracy_sd,test_precision_mean,test_precision_sd,test_recall_mean,test_recall_sd,test_f1_mean,test_f1_sd,test_tp_sum,test_tn_sum,test_fp_sum,test_fn_sum
+E12_budget,N25_T40,30,0.9860032362459545,0.010886156915901406,0.976310408178819,0.02172635164732538,0.9930783242258652,0.009181284925632036,0.9844830594506018,0.01195527109484424,5452,6735,135,38

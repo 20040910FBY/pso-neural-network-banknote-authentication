@@ -1,0 +1,2 @@
+exp_id,level,n,test_accuracy_mean,test_accuracy_sd,test_accuracy_median,test_accuracy_iqr,test_accuracy_ci_low,test_accuracy_ci_high
+E12_budget,N25_T40,30,0.9860032362459545,0.010886156915901406,0.9866504854368932,0.01820388349514568,0.9822006472491911,0.9895651294498382

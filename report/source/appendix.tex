@@ -1,0 +1,252 @@
+\raggedright
+\section*{Appendix}
+\section{Full per-level results}
+These tables give the complete per-level summaries behind the figures in the main text. Each row reports the mean, standard deviation, median and 95\% bootstrap confidence interval of 30 independent runs. Pairwise Dunn--Holm tests and Cliff's $\delta$ are recorded in the submitted \texttt{results/} directory.
+
+\subsection{E1: architecture}
+\begin{center}
+\captionof{table}{E1: mean validation accuracy over 30 runs for the six architectures; CI is a 95\% bootstrap interval.}
+\begin{tabular}{lrrrr}
+\toprule
+Level & Mean & SD & Median & 95\% CI \\
+\midrule
+h4 & 0.9882 & 0.0070 & 0.9896 & [0.9858, 0.9906] \\
+h8 & 0.9833 & 0.0120 & 0.9844 & [0.9792, 0.9872] \\
+h8x8 & 0.9741 & 0.0184 & 0.9792 & [0.9671, 0.9800] \\
+h16 & 0.9818 & 0.0128 & 0.9861 & [0.9769, 0.9860] \\
+h16x16 & 0.9654 & 0.0189 & 0.9670 & [0.9589, 0.9718] \\
+h32 & 0.9785 & 0.0128 & 0.9826 & [0.9740, 0.9826] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{E2: hidden activation}
+\begin{center}
+\captionof{table}{E2: mean validation accuracy over 30 runs for the three hidden activations at the baseline width.}
+\begin{tabular}{lrrrr}
+\toprule
+Level & Mean & SD & Median & 95\% CI \\
+\midrule
+logistic & 0.9791 & 0.0139 & 0.9826 & [0.9740, 0.9834] \\
+relu & 0.9823 & 0.0132 & 0.9861 & [0.9773, 0.9865] \\
+tanh & 0.9833 & 0.0120 & 0.9844 & [0.9792, 0.9872] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{E3: evaluation allocation}
+\begin{center}
+\captionof{table}{E3: mean validation accuracy over 30 runs for the five 500-evaluation allocations.}
+\begin{tabular}{lrrrr}
+\toprule
+Level & Mean & SD & Median & 95\% CI \\
+\midrule
+N5\_T100 & 0.9921 & 0.0053 & 0.9931 & [0.9902, 0.9940] \\
+N10\_T50 & 0.9902 & 0.0077 & 0.9896 & [0.9873, 0.9927] \\
+N25\_T20 & 0.9833 & 0.0120 & 0.9844 & [0.9792, 0.9872] \\
+N50\_T10 & 0.9785 & 0.0129 & 0.9809 & [0.9737, 0.9826] \\
+N100\_T5 & 0.9672 & 0.0227 & 0.9757 & [0.9589, 0.9748] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{E4: acceleration coefficients}
+\begin{center}
+\captionof{table}{E4: mean validation accuracy over 30 runs for the eleven acceleration-coefficient combinations.}
+\begin{tabular}{lrrrr}
+\toprule
+Level & Mean & SD & Median & 95\% CI \\
+\midrule
+b0\_g0\_d4 & 0.9670 & 0.0233 & 0.9757 & [0.9584, 0.9748] \\
+b0\_g2\_d2 & 0.9803 & 0.0126 & 0.9826 & [0.9756, 0.9843] \\
+b0\_g4\_d0 & 0.9747 & 0.0137 & 0.9757 & [0.9699, 0.9793] \\
+b1\_g1\_d2 & 0.9852 & 0.0098 & 0.9896 & [0.9817, 0.9885] \\
+b1\_g2\_d1 & 0.9809 & 0.0126 & 0.9826 & [0.9759, 0.9852] \\
+b1.333\_g1.333\_d1.333 & 0.9875 & 0.0100 & 0.9896 & [0.9840, 0.9907] \\
+b1.49445\_g1.49445\_d0 & 0.9833 & 0.0120 & 0.9844 & [0.9792, 0.9872] \\
+b2\_g0\_d2 & 0.9788 & 0.0133 & 0.9809 & [0.9740, 0.9832] \\
+b2\_g1\_d1 & 0.9839 & 0.0092 & 0.9861 & [0.9806, 0.9869] \\
+b2\_g2\_d0 & 0.9775 & 0.0165 & 0.9792 & [0.9713, 0.9831] \\
+b4\_g0\_d0 & 0.9610 & 0.0234 & 0.9635 & [0.9523, 0.9689] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{E5: inertia weight}
+\begin{center}
+\captionof{table}{E5: mean validation accuracy over 30 runs for the four inertia weights.}
+\begin{tabular}{lrrrr}
+\toprule
+Level & Mean & SD & Median & 95\% CI \\
+\midrule
+alpha0.4 & 0.9925 & 0.0061 & 0.9931 & [0.9903, 0.9947] \\
+alpha0.6 & 0.9880 & 0.0094 & 0.9896 & [0.9846, 0.9911] \\
+alpha0.729 & 0.9833 & 0.0120 & 0.9844 & [0.9792, 0.9872] \\
+alpha0.9 & 0.9772 & 0.0150 & 0.9809 & [0.9714, 0.9823] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{E6: step size}
+\begin{center}
+\captionof{table}{E6: mean validation accuracy over 30 runs for the three step sizes.}
+\begin{tabular}{lrrrr}
+\toprule
+Level & Mean & SD & Median & 95\% CI \\
+\midrule
+eps0.5 & 0.9911 & 0.0055 & 0.9931 & [0.9891, 0.9929] \\
+eps1 & 0.9833 & 0.0120 & 0.9844 & [0.9789, 0.9872] \\
+eps1.5 & 0.9688 & 0.0240 & 0.9792 & [0.9601, 0.9764] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{E7: boundary handling}
+\begin{center}
+\captionof{table}{E7: mean validation accuracy over 30 runs for the four boundary handlers.}
+\begin{tabular}{lrrrr}
+\toprule
+Level & Mean & SD & Median & 95\% CI \\
+\midrule
+clamp & 0.9833 & 0.0120 & 0.9844 & [0.9788, 0.9872] \\
+reflect & 0.9856 & 0.0095 & 0.9878 & [0.9824, 0.9889] \\
+reject & 0.9834 & 0.0111 & 0.9861 & [0.9792, 0.9869] \\
+reset & 0.9831 & 0.0129 & 0.9861 & [0.9787, 0.9876] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{E8: informants}
+\begin{center}
+\captionof{table}{E8: mean validation accuracy over 30 runs for the informant counts and selection modes.}
+\begin{tabular}{lrrrr}
+\toprule
+Level & Mean & SD & Median & 95\% CI \\
+\midrule
+k1\_fixed & 0.9571 & 0.0287 & 0.9635 & [0.9471, 0.9664] \\
+k1\_resample & 0.9571 & 0.0287 & 0.9635 & [0.9466, 0.9667] \\
+k3\_fixed & 0.9839 & 0.0094 & 0.9826 & [0.9806, 0.9870] \\
+k3\_resample & 0.9815 & 0.0096 & 0.9826 & [0.9779, 0.9847] \\
+k5\_fixed & 0.9833 & 0.0120 & 0.9844 & [0.9788, 0.9873] \\
+k5\_resample & 0.9784 & 0.0151 & 0.9792 & [0.9729, 0.9836] \\
+k8\_fixed & 0.9873 & 0.0079 & 0.9861 & [0.9845, 0.9900] \\
+k8\_resample & 0.9874 & 0.0074 & 0.9861 & [0.9847, 0.9899] \\
+k24\_fixed & 0.9882 & 0.0091 & 0.9896 & [0.9850, 0.9913] \\
+k24\_resample & 0.9907 & 0.0076 & 0.9896 & [0.9878, 0.9933] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{E9: initialisation}
+\begin{center}
+\captionof{table}{E9: mean validation accuracy over 30 runs for the three initialisation schemes.}
+\begin{tabular}{lrrrr}
+\toprule
+Level & Mean & SD & Median & 95\% CI \\
+\midrule
+uniform\_pm0.5 & 0.9806 & 0.0129 & 0.9861 & [0.9758, 0.9847] \\
+uniform\_pm1 & 0.9833 & 0.0120 & 0.9844 & [0.9791, 0.9872] \\
+xavier & 0.9836 & 0.0098 & 0.9844 & [0.9801, 0.9869] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{E10: standardisation}
+\begin{center}
+\captionof{table}{E10: mean validation accuracy over 30 runs with and without input standardisation.}
+\begin{tabular}{lrrrr}
+\toprule
+Level & Mean & SD & Median & 95\% CI \\
+\midrule
+off & 0.9880 & 0.0103 & 0.9896 & [0.9841, 0.9913] \\
+on & 0.9833 & 0.0120 & 0.9844 & [0.9792, 0.9872] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{E11: activation encoding}
+\begin{center}
+\captionof{table}{E11: mean validation accuracy over 30 runs for fixed and encoded hidden activations.}
+\begin{tabular}{lrrrr}
+\toprule
+Level & Mean & SD & Median & 95\% CI \\
+\midrule
+encoded & 0.9852 & 0.0091 & 0.9861 & [0.9819, 0.9881] \\
+fixed & 0.9833 & 0.0120 & 0.9844 & [0.9792, 0.9872] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{E12: evaluation budget}
+\begin{center}
+\captionof{table}{E12: mean validation accuracy over 30 runs for the three evaluation budgets at fixed swarm size N=25.}
+\begin{tabular}{lrrrr}
+\toprule
+Level & Mean & SD & Median & 95\% CI \\
+\midrule
+N25\_T10 & 0.9698 & 0.0237 & 0.9757 & [0.9616, 0.9775] \\
+N25\_T20 & 0.9833 & 0.0120 & 0.9844 & [0.9792, 0.9872] \\
+N25\_T40 & 0.9928 & 0.0053 & 0.9931 & [0.9910, 0.9947] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Additional figures}
+The remaining figures show the distributions and diagnostics that are summarised in Appendix~A.
+\begin{center}
+\includegraphics[width=0.9\linewidth]{figures/panel_extra.pdf}
+\captionof{figure}{Combined results for the additional factors. (a) E5: inertia weight; (b) E6: step size; (c) E8: number of informants under fixed and resampled groups; (d) E12: evaluation budget with swarm size fixed at 25. All panels show mean $\pm$ 1 SD over 30 runs.}
+\label{fig:extra}
+\end{center}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{figures/E4_coefficients_box.pdf}
+\captionof{figure}{E4: distribution of validation accuracy for the eleven acceleration-coefficient combinations over 30 runs.}
+\end{center}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{figures/E7_boundary.pdf}
+\captionof{figure}{E7: validation accuracy and mean bound-violation rate for the four boundary handlers.}
+\end{center}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{figures/E9_initialisation_box.pdf}
+\captionof{figure}{E9: distribution of validation accuracy for the three initialisation schemes over 30 runs.}
+\end{center}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{figures/E10_standardisation_box.pdf}
+\captionof{figure}{E10: distribution of validation accuracy with and without input standardisation over 30 runs.}
+\end{center}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{figures/E11_activation_encoding_box.pdf}
+\captionof{figure}{E11: distribution of validation accuracy for fixed and encoded hidden activations over 30 runs.}
+\end{center}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{figures/E12_budget_convergence.pdf}
+\captionof{figure}{E12: best-so-far fit accuracy against evaluations for the three budgets at fixed swarm size N=25 (mean $\pm$ 1 SD over 30 runs).}
+\end{center}
+
+\section{Reproducibility}
+The code ZIP contains a README with the exact commands. The workflow is:
+\begin{verbatim}
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m src.experiments --suite all --runs 30 --workers 4
+python -m src.analysis
+python -m src.select_final
+python -m src.experiments --suite all --only-exp E12_budget \
+    --only-level N25_T40 --runs 30 --workers 4 --evaluate-test \
+    --out results/final_test/runs.csv
+python -m src.analysis --runs results/final_test/runs.csv \
+    --out results/final_test --no-figures
+\end{verbatim}
+
+
+\section{AI usage disclosure}
+\begin{itemize}
+  \item \textbf{Service and version:} Claude Code; the session-reported model identifier was \texttt{deepseek-flash[1m]}.
+  \item \textbf{AI-assisted code:} AI drafted the eight \texttt{src} modules, 43 test functions. We  reviewed and corrected the code; the ANN, PSO and fitness code was drafted with AI assistance to
+   generated the feamwork but were completed by us, .
+  \item \textbf{Key prompts (translated from Chinese):} (1) read the brief and weeks 1--10 and summarise the tasks, AI-use boundary and marking criteria; (2) use the lecture ranges and literature to set the baseline and hyperparameters; (3) explain the experiment matrix and design a study that meets the marking criteria; (4) review the implementation and identify errors.
+  \item \textbf{Written or edited by the authors:} We chose the experimental design, reviewed and corrected the AI-drafted code, ran all 1,680 runs and the final test, and wrote the report body. 
+  \item \textbf{Problems found and fixed:} output layer restricted to logistic; pbest updated before the velocity step; early stopping removed; scaling fitted on the 672 fit rows only; boundary modes aligned with the specification.
+
+\end{itemize}

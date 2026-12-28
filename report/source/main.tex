@@ -1,0 +1,345 @@
+% =====================================================================
+%  F21BC coursework report -- SKELETON / FRAMEWORK
+%  Compile with pdfLaTeX (Overleaf: pdfLaTeX, 12pt).
+%  Upload this file, references.bib, and the figures/ folder.
+%
+%  Formatting already matches the brief:
+%    - 12 pt, Arial-like sans-serif (Helvetica via helvet)
+%    - A4, 1.8 cm margins (the brief sets no margin; 1.8 cm is used)
+%    - Required sections: Implementation, Results and Discussion,
+%      Conclusions, References, Appendix
+%  Main text target: <= 6 pages and <= 3000 words
+%  (References and Appendix do NOT count towards either limit.)
+%
+%  Main text target: 1,800-1,900 words. Measured on this layout:
+%    1,570 words + 1 panel figure -> 6 pages
+%    1,956 words + 2 panel figures -> 6 pages
+%    2,282 words + 1 panel figure -> 7 pages
+%  6 pages is the binding limit: compile and check where References starts.
+%  Table 1 + the two-block Table 2 + two 2x2 figures cost about 2.2 pages.
+%
+%  Figure/table strategy:
+%    - Figure 1 is one combined 2x2 panel (E1, E2, E3, E4), not four floats.
+%    - Table 2 uses two blocks side by side (E1/E2 left, E3/E4 right), which
+%      halves its height compared with a single 20-row table.
+%    - Full E1-E12 tables and the extra figures live in Appendix A/B.
+%    - If you add a second combined figure, cut ~200 words or move Table 1
+%      to Appendix A.
+%
+%  Every red [ ... ] is a placeholder. Delete \todo{...} when written.
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+\usepackage[a4paper,margin=1.8cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\setcitestyle{citesep={,}}
+\usepackage{hyperref}
+\definecolor{ACMPurple}{cmyk}{0.55,1,0,0.15}
+\definecolor{ACMDarkBlue}{cmyk}{1,0.58,0,0.21}
+\hypersetup{
+  colorlinks=true,
+  citecolor=ACMPurple,
+  linkcolor=black,
+  urlcolor=ACMDarkBlue
+}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage{float}
+\captionsetup{skip=1pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{4pt plus 2pt minus 2pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+\renewcommand{\arraystretch}{1.0}
+
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+\title{\vspace{-3.2em}\textbf{F21BC Coursework Report}}
+\author{Anonymous authors}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+% ---------------------------------------------------------------------
+\section{Introduction}
+This experiment utilized the UCI Banknote Authentication dataset~\citep{lohweg2012banknote,dua2019uci} , to investigate how the architecture of neural networks affects accuracy, how the fixed number of evaluations is allocated between the  swarm size and the number of iterations, and how the balance of acceleration coefficients affects problem-solving.
+% ---------------------------------------------------------------------
+\section{Implementation}
+% TARGET: ~675 words total
+
+\subsection{Code implementation and organisation}
+The code is divided into eight modules. \texttt{config.py} defines the neural network structure, PSO parameters, and relevant configurations. \texttt{data.py} loads the data and divides it into two categories (the former 70\% and the latter 30\%), with the former category (70\%) further divided into the train set and validation set (70\%, 30\%) and the latter category (30\%) as the test set. \texttt{ann.py} implements the forward propagation of the multi-layer perceptron and the processing of the flat parameter vector of weights and biases. \texttt{pso.py} runs the particle swarm optimization loop, allocates informants, and applies boundary processing, following Algorithm 39 \citep{luke2026essentials}. \texttt{fitness.py}  maps particles to network parameters and scores them. \texttt{experiments.py} builds 56 experimental levels and runs each level 30 times. \texttt{analysis.py} aggregates the results of 30 runs for each level into tables and statistical tests in the report. \texttt{select\_final.py} sorts the complete 30 runs configurations and selects the best configuration among them. These modules form a directional pipeline. \texttt{config.py} provides settings. \texttt{data.py} provides data division. \texttt{experiments.py} builds each network through \texttt{ann.py}, scores it through \texttt{fitness.py}, and allows \texttt{pso.py} to continuously adjust. Finally, the results are recorded and read by \texttt{analysis.py} and \texttt{select\_final.py}, for analysis, ranking, selection of the final model, and so on.
+
+
+\subsection{ANN representation and forward pass}
+The artificial neural network implemented this time is a fully connected feedforward multi-layer perceptron. This network consists of four inputs, a configurable number of hidden layers, and one output. \texttt{hidden\_layers} sets the number of neurons in each hidden layer, and \texttt{hidden\_activations} sets its activation function (including logistic, tanh or ReLU)~\citep{nair2010rectified,lecun1998efficient}. The output is fixed as logistic because the labels are binary 0/1, with a threshold of 0.5. Each layer calculates \(z = aW^\top + b\) and applies its activation function.All weights and biases are compressed into a vector uesd for Particle Swarm Optimization; \texttt{get\_params()} compresses them, and \texttt{set\_params()} restores them.
+
+\subsection{PSO implementation}
+
+
+\begin{equation}
+\begin{aligned}
+v_{id} &\leftarrow \alpha v_{id}
+        + b\,(p_{id}-x_{id})
+        + c\,(x^{+}_{id}-x_{id})
+        + d\,(g_{id}-x_{id}),\\
+x_{id} &\leftarrow x_{id} + \epsilon v_{id},
+\qquad b\sim U(0,\beta),\ c\sim U(0,\gamma),\ d\sim U(0,\delta).
+\end{aligned}
+\label{eq:pso}
+\end{equation}
+
+The formula~\eqref{eq:pso} is the core formula of Algorithm~39 \citep{luke2026essentials}. This loop is implemented in PSO.run(), and each Particle stores its position, velocity, individual best, fitness, and informants. \(x_{id}\) and \(v_{id}\) represent the position and velocity of particle \(i\) in the \(d\)-th dimension; \(p_{id}\) is its individual best (pbest), \(x^{+}_{id}\) is the best personal best among its informants, and \(g_{id}\) is the global best (gbest). \(\alpha\) is the inertia weight; \(\beta\), \(\gamma\), and \(\delta\) respectively weight the cognitive term, social term, and global term; \(\epsilon\) scales the step size~\citep{shi1998modified,kennedy1995particle,clerc2002particle}. Factors \(b\), \(c\), and \(d\) are independently drawn from \(U(0,\beta)\), \(U(0,\gamma)\), and \(U(0,\delta)\) for each dimension. Each iteration evaluates all particles on all fitted data, updates pbest and gbest using \_better() (first comparing accuracy rate,  if equal, lower MSE wins), and updates the velocity and position. \_assign\_informants() fixes or resamples the informant sets~\citep{mendes2004fully,kennedy2002population}; \_best\_informant\_position() returns \(x^{+}\); \_apply\_boundary() forces the position within \([-5,5]\), and defaults to clamp~\citep{engelbrecht2007computational}. There is no early stopping: after running, gbest is returned.
+
+\subsection{Coupling PSO to the ANN}
+Coupling is direct, meaning that a particle constitutes a complete network. For example, in the 4-8-1 network, the particle is a vector of length 49, containing all the weights and biases of this network. In the activation encoding experiment, each hidden layer has an additional gene for selecting the activation function of that layer. The \texttt{SolutionCodec} defines the parameter layout and boundaries. During the search process, the \texttt{FitnessEvaluator} reuses an \texttt{MLP}, using \texttt{set\_params()} to write into each particle into the MLP(and adding \texttt{set\_activation\_genes()} when there are genes), running a forward propagation on 672 fitting data once, and returning the accuracy and MSE. Therefore, PSO adjusts the parameters of the network, apart from the activation genes. Moving a particle changes its weights and biases, and the next evaluation will decode the new vector into a new network. The position starts uniformly within the \(U(-1,1)\) weight-initialization bounds~\citep{lecun1998efficient,glorot2010understanding}, and the velocity starts uniformly within \(\pm10\%\) of the \([-5,5]\) search range. The \texttt{run\_one()} (single-run driver) builds the codec, evaluator and PSO, runs the loop, and records the returned gbest on 288 validation data; these scores drive the model selection. The 412 test data are only used to test the generalization ability of the selected best model.
+
+\subsection{Development process and AI use}
+AI assisted with planning, the E1--E12 matrix and baseline, and drafting
+the ANN, PSO and fitness code (which the authors reviewed and completed),
+and generated the experiment, analysis and test code. AI also provided
+suggestions for the code comments.
+
+
+
+\subsection{Extensions beyond the specification}
+
+In addition to the basic implementation specified in the assignment requirements, we also tested four design options. Firstly, we tested four boundary processors including clamp, rejection, reflection, and reset, to examine how out-of-bounds particles return to the search range~\citep{engelbrecht2007computational}. Secondly, we investigated whether the neighborhood of particles remained stable or changed during a single run by comparing fixed and resampled informants~\citep{mendes2004fully,kennedy2002population}. Xavier~\citep{glorot2010understanding} allows the size of the initial weights to be determined by the structure of each layer rather than by the total number of parameters. The activation gene is encoded by appending a gene to the particle for each hidden layer; \texttt{activation\_from\_gene()} maps the genes in [0,1] to logistic (\(<1/3\)), ReLU (\(<2/3\)) or tanh (for other cases), so PSO selects the activation function for each hidden layer. This experiment not only reports the average accuracy but also uses a complete set of statistical methods to check the reliability of the results, including bootstrap confidence intervals, Shapiro-Wilk/Levene, Kruskal-Wallis/Dunn/Holm, and Cliff's \(\delta\)~\citep{derrac2011practical,demsar2006statistical}.
+
+% ---------------------------------------------------------------------
+\section{Results and Discussion}
+We explored how the architecture affects the accuracy rate, how the fixed evaluation budget should be allocated between the group size and the number of iterations, and how the acceleration coefficient balances the cognitive, social, and global terms. We changed the number of layers and width, the activation function of hidden layers, the coefficients, informants, boundary handling, initialization, normalization, step size, and activation encoding, etc. as hyperparameters; Table 1 provides the values, setting basis, and references for each item. Sections 3.1–3.3 introduce the data, experimental design, and statistical plan. Sections 3.4–3.6 present the charts to answer the above research questions; Section 3.7 covers the other factors, Section 3.8 is the final test, and Section 3.9 addresses the limitations.
+
+\subsection{Data and splits}
+The UCI Banknote Authentication dataset~\citep{lohweg2012banknote,dua2019uci} contains 1,372 samples, with four numerical features and binary labels. Here, we perform a stratified 70/30 split, resulting in 960 training samples and 412 test samples. The training samples are again stratified 70/30, divided into 672 fitting samples (for PSO to train the neural network) and 288 validation samples (only for selecting the trained model). The z-score scaler is fitted on 672 fitting data and is applied exactly to the validation set and test set~\citep{lecun1998efficient}; the inner partition is a design choice of this experiment, as the task description only requires training/testing partitions.
+
+\subsection{Design of the study}
+This study conducted a single-factor control variable method experiment based on the baseline configuration in Table~\ref{tab:settings} (network results were 4-8-1, with 25 particles * 20 iterations for a total of 500 evaluations). This design included 12 experiments and a total of 56 experimental levels; since the baseline would always serve as a control in each experiment, there were a total of 45 different configurations. E1–E11 used 500 evaluations; E12 only changed the number of iterations, keeping the particle number at 25, and iterating 10, 20, and 40 generations respectively. Each level used 30 shared random seeds, resulting in a total of 1,680 runs; the final configuration was selected based on the average accuracy of the validation set from 30 runs (if the average accuracy was tied, the one with the lower fitted MSE was chosen), and the optimal model was then evaluated on the test set for generalization. 
+
+E1 experiment used grid widths of 4/8/16/32 and set the hidden layers as 8\(\times\)8 and 16\(\times\)16 neural networks~\citep{goodfellow2016deep} to test the influence of the neural network architecture; E3 experiment kept the evaluation times of 25 particles * 20 iterations unchanged, only changing the allocation ratio to explore how to distribute the evaluation times~\citep{kennedy2001swarm}; E4 used ten sets of combinations satisfying \(\beta+\gamma+\delta=4\), along with the contraction baseline (1.49445, 1.49445, 0) as a control to explore the impact of changing the acceleration coefficient~\citep{clerc2002particle,luke2026essentials}; E8 used k=1,3,5,8,24, from completely not using social information to using 24 out of 25 particles, and compared fixed grouping with resampling grouping~\citep{mendes2004fully,kennedy2002population}. Table~\ref{tab:settings} provides the remaining hyperparameters and their setting basis.
+
+\subsection{Metrics and statistical analysis}
+The accuracy rate of the validation set is the primary metric. Secondary indicators include: fitting accuracy rate, fitting MSE, success rate (the proportion of runs where the fitting accuracy rate reaches perfection), evaluations-to-99 (the number of evaluations when the first reaches a 0.99 fitting accuracy rate), boundary violation rate, and actual running time (wall-clock time); the final test will also report precision, recall rate, F1 value, and confusion matrix. Each configuration is summarized using the mean \(\pm\) standard deviation, median, interquartile range (IQR), and 95\% bootstrap confidence interval of 30 runs. The Shapiro--Wilk test and Levene test often reject the assumptions of normality and homogeneity of variance, so we use the Kruskal--Wallis test, combined with the Dunn--Holm post hoc test and Cliff's \(\delta\)~\citep{derrac2011practical,demsar2006statistical}.
+
+% ---------------------------------------------------------------------
+% TABLE 1 -- settings and motivation (compact: 13 rows)
+% ---------------------------------------------------------------------
+\begin{table}[H]
+\centering
+\caption{Baseline hyperparameters and values investigated. ``Brief'' is the F21BC coursework brief, ``design'' is this study's
+own choice}
+\label{tab:settings}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}
+                  >{\raggedright\arraybackslash}p{4.4cm}
+                  >{\raggedright\arraybackslash}p{5.6cm}
+                  >{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+Setting & Baseline & Values investigated & Basis \\
+\midrule
+Data & 1,372 rows; 70/30 outer + inner & fixed & Brief Task 4; design \\
+Scaling & z-score on 672 fit rows & on / off & \citep{lecun1998efficient} \\
+Architecture & 4-8-1 & widths 4, 8, 16, 32; 8$\times$8, 16$\times$16 &
+Design grid; 25--369 params \\
+Activations & tanh hidden; logistic out & logistic / tanh / ReLU &
+Brief; \citep{nair2010rectified} \\
+Budget & 500 ($25{\times}20$) & $5{\times}100$ \ldots\ $100{\times}5$;
+E12: 250/500/1,000 & Brief p.~4; design \\
+Inertia $\alpha$ & 0.729 & 0.4, 0.6, 0.729, 0.9 &
+\citep{shi1998modified,clerc2002particle} \\
+Acceleration $\beta,\gamma,\delta$ & (1.49445,\allowbreak 1.49445,\allowbreak 0) &
+11 combinations & \citep{clerc2002particle,luke2026essentials}; sum to 4; constriction baseline \\
+Step size $\epsilon$ & 1.0 & 0.5, 1.0, 1.5 & \citep{luke2026essentials} \\
+Informants & $k=5$, fixed & $k=1,3,5,8,24$ $\times$ fixed/resample &
+\citep{mendes2004fully}; design \\
+Boundary & clamp & clamp / reject / reflect / reset &
+\citep{engelbrecht2007computational}; design \\
+Init./bounds & $U(-1,1)$; $[-5,5]$ & $U(\pm1)$, $U(\pm0.5)$, Xavier &
+\citep{glorot2010understanding} \\
+Act. gene & off & off / on & Brief Task 3 \\
+Runs/seeds & 30, seeds 0--29 & shared across configurations &
+Design; \citep{derrac2011practical} for tests \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{ANN architecture and activation}
+Table~\ref{tab:required} and Figure~\ref{fig:required}(a,b) show that among the six network structures, the average validation accuracy of 4-4-1 is the highest (\(0.9882 \pm 0.0070\)), while that of 4-16-16-1 is the lowest (\(0.9654 \pm 0.0189\)). There is no significant difference between 4-4-1 and 4-8-1 (Holm correction \(p = 0.553\)), but 4-16-16-1 is significantly worse than 4-8-1 (Holm correction \(p = 0.0007\), Cliff's \(\delta = +0.59\)). The activation functions of the hidden layers have no significant impact (Kruskal--Wallis test \(p = 0.302\)): tanh is 0.9833, ReLU is 0.9823, and logistic is 0.9791. Therefore, under a budget of 500 evaluations, a larger and more complex neural network does not bring any benefit: the more parameters, the larger the search space, and the fitting accuracy drops from 0.986 of 4-4-1 to 0.956 of 4-16-16-1~\citep{goodfellow2016deep}. Small networks and limited budgets explain this result of no significant difference in activation functions; the advantage of ReLU usually appears on deeper problems~\citep{nair2010rectified}, while tanh remains the standard activation function for hidden layers~\citep{lecun1998efficient}. Depth and width, as well as the number of parameters, are confounded (inseparable). See Table~\ref{tab:required} and Figure~\ref{fig:required}(a,b).
+
+\subsection{Allocating the evaluation budget}
+
+Table~\ref{tab:required} and Figure~\ref{fig:required}(c) show that, among
+the five 500-evaluation allocations, N5-T100 has the highest mean
+validation accuracy (0.9921), followed by N10-T50 (0.9902), N25-T20
+(0.9833), N50-T10 (0.9785) and N100-T5 (0.9672; Kruskal--Wallis
+$p=5.4\times10^{-11}$). N5-T100 differs from N25-T20 (Holm $p=0.0078$) and
+N100-T5 ($p=6.1\times10^{-9}$), but not from N10-T50 ($p=0.39$). Large
+swarms spend most evaluations on initial sampling; small swarms iterate and
+refine, while $T=5$ barely moves~\citep{kennedy2001swarm}. This is specific
+to 500 evaluations, and very small swarms risk premature convergence.
+N25-T40 with 1,000 evaluations reaches 0.9928, but \(N\) is fixed at 25, so
+this is a separate budget effect, not an allocation comparison.
+
+\subsection{Balancing the acceleration coefficients}
+Table~\ref{tab:required} and Figure~\ref{fig:required}(d) show that,
+among the eleven combinations, balanced coefficients have the highest
+means: \((\beta,\gamma,\delta)=(1.333,1.333,1.333)\) 0.9875 (the following tuples follow the same \((\beta,\gamma,\delta)\) order), \((1,1,2)\) 0.9852, \((2,1,1)\) 0.9839 , and
+the constriction baseline \((1.49445,1.49445,0)\)
+0.9833~\citep{clerc2002particle,luke2026essentials}. The cognitive-only
+and global-only extremes are significantly worse: \((4,0,0)\) 0.9610 (Holm
+\(p=0.0005\)) and \((0,0,4)\) 0.9670 (Holm \(p=0.028\)). The overall
+Kruskal--Wallis \(p=1.9\times10^{-9}\), but most balanced pairs are not
+significantly different, so we do not rank them precisely. Cognitive-only
+particles become independent hill-climbers with no social
+information~\citep{kennedy1995particle}; global-only particles collapse
+onto one gbest and lose diversity; balanced terms combine both. E5/E6 show
+the same pattern: \(\alpha=0.4\) reaches 0.9925 and \(\epsilon=0.5\) 0.9911,
+while high \(\alpha\) or \(\epsilon\) overshoots (violation rates 0.043 and
+0.115 vs 0.015)~\citep{shi1998modified}.
+
+\subsection{Additional factors}
+Informants matter: $k=1$ is worst (0.9571) (k is the number of informants for each particle, including itself), while $k=8$ and $k=24$ reach
+0.987--0.991 (Kruskal--Wallis $p=1.6\times10^{-15}$). $k=1$ fixed and
+resampled are identical because the only informant is the particle itself. More informants provide more social information and reduce premature
+convergence. The budget is monotone: 250, 500 and 1,000 evaluations give
+0.9698, 0.9833 and 0.9928, with all pairwise Holm $p<0.05$; \(N\) was
+fixed at 25. Boundary handling and initialisation show no significant
+effect ($p=0.907$ and 0.734)~\citep{engelbrecht2007computational,glorot2010understanding};
+standardisation ($p=0.080$) and our activation-encoding extension
+($p=0.591$) are also non-significant at the 0.05 level. Full per-level
+tables are in Appendix A; Figure 2 is in Appendix B.
+
+\subsection{Final model and test performance}
+The final configuration, selected on validation and then fixed, is E12
+N25-T40: 25 particles $\times$ 40 iterations (1,000 evaluations), 4-8-1
+with tanh hidden and logistic output. Its mean validation accuracy is
+0.9928 $\pm$ 0.0053 over 30 runs. The test set was used once for this
+frozen configuration (30 seeds): accuracy 0.9860 $\pm$ 0.0109, precision
+0.9763, recall 0.9931, F1 0.9845; the summed confusion matrix is TP 5,452,
+TN 6,735, FP 135 and FN 38 (12,360 predictions). 
+\subsection{Limitations}
+Firstly, the experiment did not conduct cross-validation. Secondly, in the network structure experiment of E1, when the network was deepened, the number of parameters also changed simultaneously. It was impossible to determine which factor caused the difference independently. Thirdly, the final model was selected as the optimal solution from 45 different configurations based on the performance of the validation set. This "choosing the best" approach may lead to selection bias, and the test scores may be overly optimistic.
+
+% ---------------------------------------------------------------------
+% TABLE 2 -- required questions, two blocks side by side
+% ---------------------------------------------------------------------
+\begin{table}[H]
+\centering
+\caption{Mean validation accuracy over 30 runs. $N$ denotes swarm size
+and $T$ the number of iterations ($N\times T$ = evaluations per run).
+$p$ is Dunn--Holm adjusted against the baseline of each experiment
+(E1: h8; E2: tanh; E3: N25-T20; E4: constriction). Bold marks the best
+mean per experiment. E4 shows representative combinations; all eleven are
+in Appendix A.}
+\label{tab:required}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrr@{\hspace{0.45cm}}lrr@{}}
+\toprule
+\multicolumn{3}{c}{\textit{E1 architecture / E2 activation}} &
+\multicolumn{3}{c}{\textit{E3 allocation / E4 coefficients}} \\
+Level & Mean $\pm$ SD & $p$ & Level & Mean $\pm$ SD & $p$ \\
+\midrule
+h4 (25) & $\mathbf{0.9882 \pm 0.0070}$ & 0.553 &
+N5-T100 & $\mathbf{0.9921 \pm 0.0053}$ & $0.0078$ \\
+h8 (49; base) & $0.9833 \pm 0.0120$ & -- &
+N10-T50 & $0.9902 \pm 0.0077$ & 0.074 \\
+h16 (97) & $0.9818 \pm 0.0128$ & 1.000 &
+N25-T20 (base) & $0.9833 \pm 0.0120$ & -- \\
+h8$\times$8 (121) & $0.9741 \pm 0.0184$ & 0.228 &
+N50-T10 & $0.9785 \pm 0.0129$ & 0.347 \\
+h32 (193) & $0.9785 \pm 0.0128$ & 0.553 &
+N100-T5 & $0.9672 \pm 0.0227$ & $0.0148$ \\
+h16$\times$16 (369) & $0.9654 \pm 0.0189$ & $0.0007$ &
+(1.333,1.333,1.333) & $\mathbf{0.9875 \pm 0.0100}$ & 1.000 \\
+logistic & $0.9791 \pm 0.0139$ & 0.484 &
+(1,1,2) & $0.9852 \pm 0.0098$ & 1.000 \\
+tanh (base) & $0.9833 \pm 0.0120$ & -- &
+(1.49445,1.49445,0; base) & $0.9833 \pm 0.0120$ & -- \\
+ReLU & $0.9823 \pm 0.0132$ & 0.895 &
+(0,4,0) & $0.9747 \pm 0.0137$ & 0.420 \\
+ & & & (0,0,4) & $0.9670 \pm 0.0233$ & $0.028$ \\
+ & & & (4,0,0) & $0.9610 \pm 0.0234$ & $0.0005$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+% MAIN FIGURE -- one combined 2x2 panel
+% ---------------------------------------------------------------------
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{figures/panel_required.pdf}
+\caption{Combined results for the required questions. (a) E1: validation
+accuracy against trainable parameters; (b) E2: hidden-activation means;
+(c) E3: best-so-far fit accuracy on the 672 fit rows against evaluations
+(note: this panel is fit accuracy, not validation accuracy); (d) E4:
+mean validation accuracy for the acceleration-coefficient combinations.
+All panels show mean $\pm$ 1 SD over 30 runs.}
+\label{fig:required}
+\end{figure}
+
+% ---------------------------------------------------------------------
+% FIGURE 2 is in Appendix B to keep the main text within 6 pages.
+% If you cut about 150 words, move it back here.
+% ---------------------------------------------------------------------
+
+% ---------------------------------------------------------------------
+\section{Conclusions}
+PSO trained a 4-8-1 MLP to 98.6\% test accuracy. Under the 500-evaluation
+budget, the compact 4-4-1 architecture had the highest mean validation
+accuracy among the six architectures, small swarms with many iterations
+gave the best allocation, and balanced acceleration coefficients
+outperformed cognitive-only and global-only extremes. Informant count and
+total budget also mattered, while boundary handling, initialisation,
+standardisation and activation encoding did not at this scale. The final
+model, selected on validation and fixed before testing, used 1,000
+evaluations. With more time, we would add cross-validation and multiple
+datasets, test interactions such as $\alpha\times\epsilon$ and
+capacity$\times$budget, and explore adaptive PSO or alternative informant
+topologies~\citep{blackwell2019impact}.
+
+% ---------------------------------------------------------------------
+% REFERENCES -- not counted towards the 6 pages / 3000 words
+% ---------------------------------------------------------------------
+% Citation cheat sheet (use \citep{key}):
+%   Implementation: luke2026essentials, goodfellow2016deep,
+%                   kennedy1995particle; optional zhang2007hybrid,
+%                   montana1989training.
+%   Method: clerc2002particle, shi1998modified, kennedy2001swarm,
+%           mendes2004fully, kennedy2002population,
+%           glorot2010understanding, lecun1998efficient,
+%           derrac2011practical, demsar2006statistical,
+%           lohweg2012banknote, dua2019uci.
+%   Results: goodfellow2016deep, nair2010rectified, lecun1998efficient,
+%            engelbrecht2007computational, clerc2002particle,
+%            shi1998modified, kennedy1995particle, luke2026essentials,
+%            mendes2004fully, kennedy2002population.
+%   Conclusions: stanley2002evolving, blackwell2019impact (only if used).
+%   Optional courseware (check titles/pages first): f21bc_week1_gd2026,
+%   f21bc_week2_backprop2026, f21bc_week5_neuroevolution2026,
+%   f21bc_week7_pso2026.
+% Do not cite a key that is not in references.bib; do not list uncited work.
+\FloatBarrier
+% Remove this \nocite once the body has real \citep commands.
+\nocite{luke2026essentials}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+% ---------------------------------------------------------------------
+\appendix
+\input{appendix}
+
+\end{document}

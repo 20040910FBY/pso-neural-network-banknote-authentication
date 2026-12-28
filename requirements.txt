@@ -1,0 +1,8 @@
+# Runtime dependencies (NumPy/SciPy/Matplotlib are explicitly allowed by the brief;
+# no ANN or PSO library is used).
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+
+# Tests use the standard-library unittest runner, so pytest is optional.
+# pytest==8.3.4
